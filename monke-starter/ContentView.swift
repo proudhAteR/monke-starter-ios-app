@@ -1,19 +1,24 @@
-//
-//  ContentView.swift
-//  monke-starter
-//
-//  Created by hater__ on 2026-06-11.
-//
-
 import SwiftUI
 
 struct ContentView: View {
+    @State private var angle: Double = 0
+    
     var body: some View {
         VStack {
-            Image(systemName: "globe")
+            Image(systemName: "atom")
                 .imageScale(.large)
                 .foregroundStyle(.tint)
-            Text("Hello, world!")
+                .rotationEffect(.degrees(angle))
+                .onAppear {
+                    withAnimation(
+                        .linear(duration: 2)
+                        .repeatForever(autoreverses: false)
+                    ) {
+                        angle = 180
+                    }
+                }
+            
+            Text("Hello, Monke!")
         }
         .padding()
     }

@@ -6,6 +6,11 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		6640A62D2FDBBCB3009BF013 /* JWTDecode in Frameworks */ = {isa = PBXBuildFile; productRef = 6640A62C2FDBBCB3009BF013 /* JWTDecode */; };
+		6640A6302FDBBCF8009BF013 /* KeychainAccess in Frameworks */ = {isa = PBXBuildFile; productRef = 6640A62F2FDBBCF8009BF013 /* KeychainAccess */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		665502FD2FDBB90A0060E1D9 /* monke-starter.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "monke-starter.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -23,6 +28,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6640A6302FDBBCF8009BF013 /* KeychainAccess in Frameworks */,
+				6640A62D2FDBBCB3009BF013 /* JWTDecode in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -65,6 +72,8 @@
 			);
 			name = "monke-starter";
 			packageProductDependencies = (
+				6640A62C2FDBBCB3009BF013 /* JWTDecode */,
+				6640A62F2FDBBCF8009BF013 /* KeychainAccess */,
 			);
 			productName = "monke-starter";
 			productReference = 665502FD2FDBB90A0060E1D9 /* monke-starter.app */;
@@ -94,6 +103,10 @@
 			);
 			mainGroup = 665502F42FDBB90A0060E1D9;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				6640A62B2FDBBCB3009BF013 /* XCRemoteSwiftPackageReference "JWTDecode" */,
+				6640A62E2FDBBCF8009BF013 /* XCRemoteSwiftPackageReference "KeychainAccess" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 665502FE2FDBB90A0060E1D9 /* Products */;
 			projectDirPath = "";
@@ -328,6 +341,38 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		6640A62B2FDBBCB3009BF013 /* XCRemoteSwiftPackageReference "JWTDecode" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/auth0/JWTDecode.swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 4.0.0;
+			};
+		};
+		6640A62E2FDBBCF8009BF013 /* XCRemoteSwiftPackageReference "KeychainAccess" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/kishikawakatsumi/KeychainAccess";
+			requirement = {
+				branch = master;
+				kind = branch;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		6640A62C2FDBBCB3009BF013 /* JWTDecode */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6640A62B2FDBBCB3009BF013 /* XCRemoteSwiftPackageReference "JWTDecode" */;
+			productName = JWTDecode;
+		};
+		6640A62F2FDBBCF8009BF013 /* KeychainAccess */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6640A62E2FDBBCF8009BF013 /* XCRemoteSwiftPackageReference "KeychainAccess" */;
+			productName = KeychainAccess;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 665502F52FDBB90A0060E1D9 /* Project object */;
 }
