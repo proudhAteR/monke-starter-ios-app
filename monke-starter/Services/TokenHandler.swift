@@ -9,57 +9,61 @@ import KeychainAccess
 /// - Stores the refresh token in Keychain so it can survive app launches.
 /// - Validates access-token expiry by decoding the JWT.
 /// - Runs only one refresh request at a time, even when multiple callers ask for a token concurrently.
+/// - Exposes a forced refresh path for retrying requests that were rejected with `401 Unauthorized`.
 ///
 /// Configure the handler once during app startup or after constructing your API client:
 ///
 /// ```swift
 /// await TokenHandler.shared.configure {
-///     try await authService.refreshToken()
+///     try await APIClient.shared.post(
+///         "/auth/refresh",
+///         requiresAuthentication: false
+///     )
 /// }
 /// ```
 ///
+/// The refresh callback should use an unauthenticated request path. Calling an authenticated endpoint from
+/// inside the refresh callback can make the request interceptor ask `TokenHandler` for a token while the
+/// handler is already refreshing.
+///
 /// Then call ``get()`` before authenticated requests. If the cached access token is still valid, it is
 /// returned immediately. If it is expired or missing, the handler calls the configured refresh callback.
+/// Interceptors should call ``refresh()`` after a server-side `401` so the handler does not reuse a cached
+/// token that still looks valid locally but has been rejected by the backend.
 actor TokenHandler {
-    
+
     /// Keychain key used to store the long-lived refresh token.
     private let refreshKey = "refresh_token"
-    
+
     /// Keychain namespace for this app's token storage.
     private let keychain: Keychain
-    
-    
+
+
     /// Short-lived bearer token kept in memory only.
     ///
     /// Access tokens are not persisted because they are expected to expire quickly and can be recreated
     /// from the refresh token when needed.
     private var accessToken: String?
-    
-    /// Reserved refresh-state flag for future bookkeeping.
-    ///
-    /// The current implementation deduplicates refreshes through ``refreshTask`` so concurrent callers
-    /// await the same in-flight refresh request.
-    private var isRefreshing = false
-    
+
     /// In-flight refresh operation shared by all concurrent ``get()`` calls.
     ///
     /// Holding the task prevents a burst of authenticated requests from triggering duplicate refresh calls
     /// when the access token expires.
-    private var refreshTask: Task<String?, Never>?
-    
-    
+    private var refreshTask: Task<TokenResponse?, Never>?
+
+
     /// Shared token handler instance for the app.
     ///
     /// Use this singleton anywhere an authenticated request needs a valid access token.
     public static let shared = TokenHandler()
-    
+
     /// App-provided async operation that requests a new token response.
     ///
     /// The handler verifies that a refresh token exists before invoking this callback. The callback owns
     /// the backend request details and returns the decoded response.
-    private var refreshCallback: (() async throws -> TokenResponse)?
-    
-    
+    private var refreshCallback: (@Sendable () async throws -> TokenResponse)?
+
+
     /// Creates a token handler with an app-specific Keychain service name.
     ///
     /// The initializer is private so all token access goes through ``shared`` and stays coordinated by one
@@ -68,19 +72,20 @@ actor TokenHandler {
         let bundleID = Bundle.main.bundleIdentifier ?? "com.app"
         self.keychain = Keychain(service: "\(bundleID).tokenhandler")
     }
-    
-    
+
+
     /// Registers the refresh operation used when the cached access token is missing or expired.
     ///
     /// Call this before using ``get()`` in code paths that may need automatic refresh. A common place is
-    /// after creating the app's authentication service or API client.
+    /// after creating the app's authentication service or API client. The callback must return the decoded
+    /// token response from your backend and should avoid authenticated `APIClient` calls.
     ///
     /// - Parameter refreshCallback: Async closure that requests fresh tokens from your backend.
-    func configure(refreshCallback: @escaping () async throws -> TokenResponse) {
+    func configure(refreshCallback: @escaping @Sendable () async throws -> TokenResponse) {
         self.refreshCallback = refreshCallback
     }
-    
-    
+
+
     /// Saves the latest access token and optionally persists a refresh token.
     ///
     /// Use this after login, signup, or manual refresh. The access token is kept in memory for the current
@@ -91,7 +96,7 @@ actor TokenHandler {
     ///   - refresh: Optional refresh token to persist for future access-token refreshes.
     func save(access: String, refresh: String? = nil) {
         accessToken = access
-        
+
         if let refresh = refresh {
             do {
                 try keychain.set(refresh, key: refreshKey)
@@ -100,7 +105,7 @@ actor TokenHandler {
             }
         }
     }
-    
+
     /// Saves tokens from a decoded backend token response.
     ///
     /// This is a convenience overload for call sites that already work with ``TokenResponse``.
@@ -109,23 +114,24 @@ actor TokenHandler {
     func save(response: TokenResponse) {
         save(access: response.accessToken, refresh: response.refreshToken)
     }
-    
+
     /// Removes all locally stored token state.
     ///
     /// Call this on logout, account deletion, refresh failure, or any auth state reset. The method clears
     /// the Keychain refresh token, drops the in-memory access token, and cancels any in-flight refresh task.
     func clear() {
+        accessToken = nil
+        refreshTask?.cancel()
+        refreshTask = nil
+
         do {
             try keychain.remove(refreshKey)
-            accessToken = nil
-            refreshTask?.cancel()
-            refreshTask = nil
         } catch {
             print("Failed to clear tokens: \(error)")
         }
     }
-    
-    
+
+
     /// Returns a valid access token when one is available.
     ///
     /// The handler first checks the in-memory access token. If it exists and has more than the expiry
@@ -137,18 +143,30 @@ actor TokenHandler {
         if let token = accessToken, validate(token) {
             return token
         }
-        
+
         return await performRefresh()
     }
-    
-    
+
+    /// Forces a token refresh, even when the cached access token has not expired locally.
+    ///
+    /// Use this after the backend returns `401 Unauthorized`. Local JWT expiry checks can only prove that a
+    /// token is time-valid; they cannot detect server-side revocation, rotation, or account state changes.
+    ///
+    /// Concurrent forced refreshes share the same in-flight refresh task.
+    ///
+    /// - Returns: A new access token, or `nil` if refresh cannot be performed.
+    func refresh() async -> String? {
+        await performRefresh()
+    }
+
+
     /// Loads the persisted refresh token from Keychain.
     ///
     /// - Returns: The stored refresh token, or `nil` if none exists or Keychain access fails.
     private func getRefreshToken() -> String? {
         return try? keychain.get(refreshKey)
     }
-    
+
     /// Checks whether an access token is a decodable, non-expired JWT.
     ///
     /// The validation includes a small buffer so the app avoids starting a request with a token that is
@@ -156,9 +174,7 @@ actor TokenHandler {
     ///
     /// - Parameter token: Access token candidate to validate.
     /// - Returns: `true` when the token can be decoded and expires more than 30 seconds from now.
-    private func validate(_ token: String?) -> Bool {
-        guard let token = token else { return false }
-        
+    private func validate(_ token: String) -> Bool {
         do {
             let jwt = try decode(jwt: token)
             let bufferTime: TimeInterval = 30
@@ -168,7 +184,7 @@ actor TokenHandler {
             return false
         }
     }
-    
+
     /// Refreshes the access token, sharing one refresh request across concurrent callers.
     ///
     /// If another refresh is already running, this method awaits that existing task. Otherwise it verifies
@@ -178,37 +194,44 @@ actor TokenHandler {
     /// - Returns: A new access token, or `nil` if refresh cannot be performed.
     private func performRefresh() async -> String? {
         if let existingTask = refreshTask {
-            return await existingTask.value
+            guard let response = await existingTask.value else { return nil }
+            return response.accessToken
         }
-        
-        let task = Task<String?, Never> {
-            defer {
-                refreshTask = nil
-                isRefreshing = false
-            }
-            
-            guard getRefreshToken() != nil else {
-                clear()
-                return nil
-            }
-            
-            guard let refreshCallback = refreshCallback else {
-                print("Refresh callback not configured")
-                return nil
-            }
-            
+
+        guard getRefreshToken() != nil else {
+            clear()
+            return nil
+        }
+
+        guard let refreshCallback else {
+            print("Refresh callback not configured")
+            return nil
+        }
+
+        let task = Task<TokenResponse?, Never> {
             do {
-                let response = try await refreshCallback()
-                save(response: response)
-                return response.accessToken
+                return try await refreshCallback()
             } catch {
                 print("Refresh failed: \(error)")
-                clear()
                 return nil
             }
         }
-        
+
         refreshTask = task
-        return await task.value
+
+        let response = await task.value
+        refreshTask = nil
+
+        guard !task.isCancelled else {
+            return nil
+        }
+
+        guard let response else {
+            clear()
+            return nil
+        }
+
+        save(response: response)
+        return response.accessToken
     }
 }
