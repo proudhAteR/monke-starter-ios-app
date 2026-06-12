@@ -12,6 +12,8 @@ struct monke_starterApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .toastStack()
+                .environment(Toaster.shared)
         }
     }
 }

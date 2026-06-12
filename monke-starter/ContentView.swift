@@ -2,7 +2,8 @@ import SwiftUI
 
 struct ContentView: View {
     @State private var angle: Double = 0
-    
+    @Environment(Toaster.self) private var toaster: Toaster?
+
     var body: some View {
         VStack {
             Image(systemName: "atom")
@@ -12,13 +13,16 @@ struct ContentView: View {
                 .onAppear {
                     withAnimation(
                         .linear(duration: 2)
-                        .repeatForever(autoreverses: false)
+                            .repeatForever(autoreverses: false)
                     ) {
                         angle = 180
                     }
                 }
-            
-            Text("Hello, Monke!")
+        }
+        .task {
+            toaster?.show(
+                .success("Hello, Monke!")
+            )
         }
         .padding()
     }
@@ -26,4 +30,6 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
+        .toastStack()
+        .environment(Toaster.shared)
 }
