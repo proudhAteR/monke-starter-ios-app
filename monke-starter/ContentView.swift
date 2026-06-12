@@ -1,9 +1,9 @@
-import SwiftUI
 import MonkeToast
+import SwiftUI
 
 struct ContentView: View {
     @State private var angle: Double = 0
-    @Environment(Toaster.self) private var toaster: Toaster?
+    @Environment(Toaster.self) private var toaster: Toaster
 
     var body: some View {
         VStack {
@@ -19,10 +19,13 @@ struct ContentView: View {
                         angle = 180
                     }
                 }
+            Text("Hello Monke! It's time to build an app")
         }
         .task {
-            toaster?.show(
-                .success("Hello, Monke!")
+            toaster.custom(
+                "Do you have a banana for me?",
+                emoji: "🙈",
+                duration: .persistent
             )
         }
         .padding()
@@ -31,6 +34,6 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
-        .toastStack()
+        .loaf(placement: .top)
         .environment(Toaster.shared)
 }

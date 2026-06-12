@@ -13,7 +13,7 @@ struct monke_starterApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .toastStack()
+                .loaf()
                 .environment(Toaster.shared)
         }
     }
