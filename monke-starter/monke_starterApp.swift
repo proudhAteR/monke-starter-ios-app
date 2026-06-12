@@ -1,0 +1,17 @@
+//
+//  monke_starterApp.swift
+//  monke-starter
+//
+//  Created by hater__ on 2026-06-11.
+//
+
+import SwiftUI
+
+@main
+struct monke_starterApp: App {
+    var body: some Scene {
+        WindowGroup {
+            ContentView()
+        }
+    }
+}
