@@ -1,6 +1,6 @@
 # 🐒 Monke Starter
 
-Monke Starter is an iOS app starter template with the core plumbing already in place: configuration, API networking, JWT token storage and refresh, structured API errors, and [MonkeToast]("https://github.com/proudhAteR/monke-toast) for toast UI.
+Monke Starter is an iOS app starter template with the core plumbing already in place: configuration, API networking, JWT token storage and refresh, structured API errors, and [MonkeToast]("https://github.com/proudhAteR/monke-toast") for toast UI.
 
 The goal is to give a new app a clean starting point without hiding the important pieces. Each system is small, documented in code, and meant to be easy to replace when a real backend or design system needs different behavior.
 
