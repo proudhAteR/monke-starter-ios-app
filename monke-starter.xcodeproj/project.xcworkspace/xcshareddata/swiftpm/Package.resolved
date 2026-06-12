@@ -1,6 +1,15 @@
 {
-  "originHash" : "2bffd5f637357aa8ae4bae4dc73f90e5fcd3c517690102ae56f5a478e495cfb7",
+  "originHash" : "d68a07dd27b1576ea78d8fcbab142e9b4538244e877eeedcac46855694a1a7a0",
   "pins" : [
+    {
+      "identity" : "alamofire",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Alamofire/Alamofire.git",
+      "state" : {
+        "revision" : "7595cbcf59809f9977c5f6378500de2ad73b7ddb",
+        "version" : "5.12.0"
+      }
+    },
     {
       "identity" : "jwtdecode.swift",
       "kind" : "remoteSourceControl",

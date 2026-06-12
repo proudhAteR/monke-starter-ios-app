@@ -9,6 +9,8 @@
 /* Begin PBXBuildFile section */
 		6640A62D2FDBBCB3009BF013 /* JWTDecode in Frameworks */ = {isa = PBXBuildFile; productRef = 6640A62C2FDBBCB3009BF013 /* JWTDecode */; };
 		6640A6302FDBBCF8009BF013 /* KeychainAccess in Frameworks */ = {isa = PBXBuildFile; productRef = 6640A62F2FDBBCF8009BF013 /* KeychainAccess */; };
+		6640A6382FDBC52E009BF013 /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = 6640A6372FDBC52E009BF013 /* Alamofire */; };
+		6640A63A2FDBC52E009BF013 /* AlamofireDynamic in Frameworks */ = {isa = PBXBuildFile; productRef = 6640A6392FDBC52E009BF013 /* AlamofireDynamic */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -28,6 +30,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6640A6382FDBC52E009BF013 /* Alamofire in Frameworks */,
+				6640A63A2FDBC52E009BF013 /* AlamofireDynamic in Frameworks */,
 				6640A6302FDBBCF8009BF013 /* KeychainAccess in Frameworks */,
 				6640A62D2FDBBCB3009BF013 /* JWTDecode in Frameworks */,
 			);
@@ -74,6 +78,8 @@
 			packageProductDependencies = (
 				6640A62C2FDBBCB3009BF013 /* JWTDecode */,
 				6640A62F2FDBBCF8009BF013 /* KeychainAccess */,
+				6640A6372FDBC52E009BF013 /* Alamofire */,
+				6640A6392FDBC52E009BF013 /* AlamofireDynamic */,
 			);
 			productName = "monke-starter";
 			productReference = 665502FD2FDBB90A0060E1D9 /* monke-starter.app */;
@@ -106,6 +112,7 @@
 			packageReferences = (
 				6640A62B2FDBBCB3009BF013 /* XCRemoteSwiftPackageReference "JWTDecode" */,
 				6640A62E2FDBBCF8009BF013 /* XCRemoteSwiftPackageReference "KeychainAccess" */,
+				6640A6362FDBC52E009BF013 /* XCRemoteSwiftPackageReference "Alamofire" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 665502FE2FDBB90A0060E1D9 /* Products */;
@@ -359,6 +366,14 @@
 				kind = branch;
 			};
 		};
+		6640A6362FDBC52E009BF013 /* XCRemoteSwiftPackageReference "Alamofire" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Alamofire/Alamofire.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.12.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -371,6 +386,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 6640A62E2FDBBCF8009BF013 /* XCRemoteSwiftPackageReference "KeychainAccess" */;
 			productName = KeychainAccess;
+		};
+		6640A6372FDBC52E009BF013 /* Alamofire */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6640A6362FDBC52E009BF013 /* XCRemoteSwiftPackageReference "Alamofire" */;
+			productName = Alamofire;
+		};
+		6640A6392FDBC52E009BF013 /* AlamofireDynamic */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6640A6362FDBC52E009BF013 /* XCRemoteSwiftPackageReference "Alamofire" */;
+			productName = AlamofireDynamic;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
