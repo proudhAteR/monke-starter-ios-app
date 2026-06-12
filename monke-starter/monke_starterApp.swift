@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import MonkeToast
 
 @main
 struct monke_starterApp: App {

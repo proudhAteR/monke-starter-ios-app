@@ -1,5 +1,5 @@
 {
-  "originHash" : "d68a07dd27b1576ea78d8fcbab142e9b4538244e877eeedcac46855694a1a7a0",
+  "originHash" : "cdc3b9f7bef32346090e4255a9846d26cab86900ac774f66507e226f3eb3faa2",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -26,6 +26,15 @@
       "state" : {
         "branch" : "master",
         "revision" : "e0c7eebc5a4465a3c4680764f26b7a61f567cdaf"
+      }
+    },
+    {
+      "identity" : "monke-toast",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/proudhAteR/monke-toast",
+      "state" : {
+        "branch" : "main",
+        "revision" : "cc282a167f2f60861750d698fcf06bb08d6dd519"
       }
     }
   ],

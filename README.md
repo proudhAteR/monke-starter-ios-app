@@ -1,6 +1,6 @@
 # 🐒 Monke Starter
 
-Monke Starter is an iOS app starter template with the core plumbing already in place: configuration, API networking, JWT token storage and refresh, structured API errors, and a reusable SwiftUI toast system.
+Monke Starter is an iOS app starter template with the core plumbing already in place: configuration, API networking, JWT token storage and refresh, structured API errors, and [MonkeToast]("https://github.com/proudhAteR/monke-toast) for toast UI.
 
 The goal is to give a new app a clean starting point without hiding the important pieces. Each system is small, documented in code, and meant to be easy to replace when a real backend or design system needs different behavior.
 
@@ -18,6 +18,7 @@ The goal is to give a new app a clean starting point without hiding the importan
 | Alamofire | HTTP sessions, request validation, request interception, retry handling |
 | JWTDecode.swift | Access-token JWT decoding and expiry validation |
 | KeychainAccess | Secure refresh-token storage in the iOS Keychain |
+| MonkeToast | Reusable toast / notification UI |
 
 ## Quick Start
 
@@ -26,7 +27,7 @@ The goal is to give a new app a clean starting point without hiding the importan
 3. Update `Config.prodURL` and `Config.devURL` in `monke-starter/Config.swift`.
 4. Wire your login endpoint so it saves a `TokenResponse` into `TokenHandler`.
 5. Configure the refresh callback with an unauthenticated API call.
-6. Build and run. The starter `ContentView` shows a spinning atom and triggers a toast through `Toaster.shared`.
+6. Build and run. The starter `ContentView` shows a spinning atom and triggers a toast through `MonkeToast`.
 
 ## Project Structure
 
@@ -34,25 +35,15 @@ The goal is to give a new app a clean starting point without hiding the importan
 monke-starter/
 ├── Config.swift                         # App-level configuration values
 ├── ContentView.swift                    # Starter root view and preview
-├── monke_starterApp.swift               # App entry point, injects Toaster.shared
+├── monke_starterApp.swift               # App entry point
 ├── Clients/
 │   ├── APIClient.swift                  # Alamofire JSON client
 │   └── AuthInterceptor.swift            # Bearer token injection and 401 retry
 ├── Models/
 │   ├── ApiError.swift                   # Stable networking error model
 │   ├── TokenResponse.swift              # Auth token response model
-│   └── Toast/
-│       ├── ToastDuration.swift          # Toast dismissal policy
-│       ├── ToastKey.swift               # Keyed toast slots
-│       └── ToastState.swift             # Toast semantic state and styling data
 ├── Services/
 │   ├── TokenHandler.swift               # JWT + Keychain token actor
-│   └── Toast/
-│       └── Toaster.swift                # Observable singleton toast coordinator
-└── Views/
-    └── Toast/
-        ├── ToastStack.swift             # Toast overlay and .toastStack() modifier
-        └── ToastView.swift              # Single toast card renderer
 ```
 
 ## Configuration
@@ -288,88 +279,9 @@ do {
 }
 ```
 
-## Toast System
-
-The toast system is built with SwiftUI and Observation.
-
-Main pieces:
-
-- `Toaster`: `@Observable` singleton that stores toast state.
-- `ToastState`: semantic state such as `.success`, `.error`, `.loading`, `.info`, `.warning`, and `.custom`.
-- `ToastDuration`: `.automatic`, `.seconds(TimeInterval)`, or `.persistent`.
-- `ToastKey`: typed slot used to isolate toasts by screen, tab, or feature.
-- `ToastStack`: overlay view and `.toastStack()` modifier.
-- `ToastView`: stateless card renderer.
-
-The app root already injects the toaster and installs the stack:
-
-```swift
-WindowGroup {
-    ContentView()
-        .toastStack()
-        .environment(Toaster.shared)
-}
-```
-
-Show a toast from a view:
-
-```swift
-@Environment(Toaster.self) private var toaster: Toaster?
-
-toaster?.show(.success("Profile saved"))
-```
-
-Common examples:
-
-```swift
-toaster?.show(.loading("Uploading"), duration: .persistent)
-toaster?.show(.error("Upload failed"), duration: .seconds(5))
-toaster?.show(.info("You are back online"))
-toaster?.show(.warning("Connection is unstable"))
-toaster?.show(
-    .custom(
-        message: "Custom action completed",
-        systemImage: "sparkles",
-        tint: .blue
-    )
-)
-```
-
-Clear toasts:
-
-```swift
-toaster?.clear()
-toaster?.clear(.screen("profile"))
-toaster?.clearAll()
-```
-
-Use keyed stacks when a screen needs its own toast lane:
-
-```swift
-ProfileView()
-    .toastStack(.screen("profile"), placement: .top)
-```
-
-## Toast Defaults
-
-| Setting | Default |
-|---|---|
-| Minimum width | `260` |
-| Maximum width | `560` |
-| Horizontal margin | `16` |
-| Edge margin | `12` |
-| Content padding | `14` |
-| Corner radius | `14` |
-| Background | `.regularMaterial` |
-| Auto-dismiss | `3` seconds for non-loading automatic toasts |
-| Loading behavior | Persists when duration is `.automatic` |
-| Transition | Slide from placement edge + opacity |
-
-Customize visual defaults in `ToastViewConfiguration`.
-
 ## App Entry And Demo Screen
 
-`monke_starterApp` wires the toast overlay:
+`monke_starterApp` wires the root view with modifiers imported from `MonkeToast`:
 
 ```swift
 ContentView()
@@ -377,7 +289,7 @@ ContentView()
     .environment(Toaster.shared)
 ```
 
-`ContentView` is intentionally small. It spins an SF Symbol and shows a starter toast:
+`ContentView` is intentionally small. It spins an SF Symbol and shows a starter toast via `MonkeToast`:
 
 ```swift
 toaster?.show(.success("Hello, Monke!"))
@@ -400,7 +312,7 @@ Use this list when starting a new app from the template:
 9. Keep refresh calls unauthenticated.
 10. Use `APIClient.shared` for protected requests.
 11. Replace `ContentView` with your app shell.
-12. Keep `.toastStack().environment(Toaster.shared)` at the root.
+12. Add `MonkeToast` as a Swift Package dependency and keep `.toastStack().environment(Toaster.shared)` at the root.
 
 ## Renaming Notes
 
@@ -410,13 +322,3 @@ When renaming the project:
 2. Update the bundle identifier.
 3. Search for `monke-starter` and `monke_starter`.
 4. Keep `TokenHandler` using `Bundle.main.bundleIdentifier`; that automatically scopes Keychain storage to the renamed app.
-
-## Validation
-
-The project uses Xcode's file-system-synchronized root group, so Swift files under `monke-starter/` are picked up by the app target.
-
-Before shipping a starter update, run:
-
-```sh
-xcodebuild -project monke-starter.xcodeproj -scheme monke-starter -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
-```

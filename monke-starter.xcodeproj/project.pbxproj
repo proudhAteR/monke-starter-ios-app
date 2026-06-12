@@ -10,6 +10,7 @@
 		6640A62D2FDBBCB3009BF013 /* JWTDecode in Frameworks */ = {isa = PBXBuildFile; productRef = 6640A62C2FDBBCB3009BF013 /* JWTDecode */; };
 		6640A6302FDBBCF8009BF013 /* KeychainAccess in Frameworks */ = {isa = PBXBuildFile; productRef = 6640A62F2FDBBCF8009BF013 /* KeychainAccess */; };
 		6640A6382FDBC52E009BF013 /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = 6640A6372FDBC52E009BF013 /* Alamofire */; };
+		6645F0F02FDC09FC00CBC4F8 /* MonkeToast in Frameworks */ = {isa = PBXBuildFile; productRef = 6645F0EF2FDC09FC00CBC4F8 /* MonkeToast */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -32,6 +33,7 @@
 				6640A6382FDBC52E009BF013 /* Alamofire in Frameworks */,
 				6640A6302FDBBCF8009BF013 /* KeychainAccess in Frameworks */,
 				6640A62D2FDBBCB3009BF013 /* JWTDecode in Frameworks */,
+				6645F0F02FDC09FC00CBC4F8 /* MonkeToast in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -77,6 +79,7 @@
 				6640A62C2FDBBCB3009BF013 /* JWTDecode */,
 				6640A62F2FDBBCF8009BF013 /* KeychainAccess */,
 				6640A6372FDBC52E009BF013 /* Alamofire */,
+				6645F0EF2FDC09FC00CBC4F8 /* MonkeToast */,
 			);
 			productName = "monke-starter";
 			productReference = 665502FD2FDBB90A0060E1D9 /* monke-starter.app */;
@@ -110,6 +113,7 @@
 				6640A62B2FDBBCB3009BF013 /* XCRemoteSwiftPackageReference "JWTDecode" */,
 				6640A62E2FDBBCF8009BF013 /* XCRemoteSwiftPackageReference "KeychainAccess" */,
 				6640A6362FDBC52E009BF013 /* XCRemoteSwiftPackageReference "Alamofire" */,
+				6645F0EE2FDC09FC00CBC4F8 /* XCRemoteSwiftPackageReference "monke-toast" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 665502FE2FDBB90A0060E1D9 /* Products */;
@@ -373,6 +377,14 @@
 				minimumVersion = 5.12.0;
 			};
 		};
+		6645F0EE2FDC09FC00CBC4F8 /* XCRemoteSwiftPackageReference "monke-toast" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/proudhAteR/monke-toast";
+			requirement = {
+				branch = main;
+				kind = branch;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -390,6 +402,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 6640A6362FDBC52E009BF013 /* XCRemoteSwiftPackageReference "Alamofire" */;
 			productName = Alamofire;
+		};
+		6645F0EF2FDC09FC00CBC4F8 /* MonkeToast */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6645F0EE2FDC09FC00CBC4F8 /* XCRemoteSwiftPackageReference "monke-toast" */;
+			productName = MonkeToast;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

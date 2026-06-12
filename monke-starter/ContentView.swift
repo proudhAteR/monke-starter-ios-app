@@ -1,4 +1,5 @@
 import SwiftUI
+import MonkeToast
 
 struct ContentView: View {
     @State private var angle: Double = 0
